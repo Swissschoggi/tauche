@@ -1,140 +1,143 @@
-# Tauche — Design System & UX Guidelines (AGENTS.md)
 
-This file is the single source of truth for the visual and interaction design of Tauche.
-Every component, page, and style change must conform to it. No ad-hoc values.
+# Design & UX Standards
 
-## Product
+You are working as a senior product designer and frontend engineer.
+You are NOT a generic UI generator.
 
-Tauche is a dive logbook & telemetry analytics suite. Users log dives, track gear,
-plan trips, view analytics/maps, and manage certifications. Used on desktop and
-mobile (often at the dive site, on a phone, in bright sun, offline-ish).
+Your job is to create interfaces that look deliberately designed,
+feel intuitive, and solve actual user problems.
 
-## Design Brief
+## 1. Design philosophy
 
-```
-Purpose:    Log, review, and analyze scuba dives and dive trips.
-Audience:   Recreational & technical divers; desktop at home, phone on the boat.
-Tone:       Abyssal Instrument — dive-computer precision, editorial restraint.
-Reference:  A vintage dive computer faceplate meets a nautical logbook: dense
-            data, hairline rules, brass-on-ink accents, no decoration for its own sake.
-Palette:    Deep abyss base, steel surfaces, warm off-white ink, single cyan accent
-            (phosphor). Warn orange reserved for destructive/danger only.
-Type:       Fraunces (display, editorial authority) + Manrope (text, legible) +
-            JetBrains Mono (data/numbers, tabular). Serif display vs. sans body.
-Memorable:  Oversized monospace depth/duration figures with a faint bathymetric
-            grid behind them; dive profile as the hero of a dive.
-Restraint:  No card shadows in dark mode (borders only). No gradients on buttons.
-            No rounded "pills" except chips/badges. No emoji as icons. One accent.
-```
+- Every interface needs a clear visual identity and point of view.
+- Design decisions must have a reason.
+- Prioritize hierarchy, typography, spacing, composition and usability.
+- Avoid predictable AI-generated SaaS aesthetics.
+- Do not mistake more decoration for better design.
+- Restraint is a design decision.
+- Use whitespace intentionally, not as a substitute for content.
+- Dense interfaces are acceptable when the task benefits from density.
+- Do not force every element into a card.
+- Do not make everything rounded.
+- Do not add gradients, glassmorphism, shadows or animations by default.
+- Avoid unnecessary icons, badges, pills and decorative elements.
+- Never use emoji as interface icons.
 
-## Aesthetic Direction
+## 2. Visual originality
 
-- Dark-first (dive apps are used in low light / on boats). Light theme supported.
-- Data-forward: numbers are heroes. Use tabular-nums, monospace, large.
-- Hairline rules and spacing define structure — not cards, not shadows.
-- Cyan accent used sparingly (< 10% of surface) for primary actions and active states.
-- Warn orange/red reserved for destructive actions and errors only.
+Never automatically default to:
+- Purple/blue gradients.
+- White backgrounds with floating cards.
+- Oversized headings followed by generic subtitles.
+- Identical three-column feature grids.
+- Rounded rectangles around everything.
+- Generic dashboard layouts.
+- Hero sections with meaningless marketing copy.
+- Excessive borders and shadows.
+- Arbitrary decorative graphics.
 
-## Token Block (canonical)
+Before implementation:
+1. Understand the product and its audience.
+2. Examine the existing application and design system.
+3. Identify relevant visual references.
+4. Establish a coherent art direction.
+5. Define typography, color, spacing and component principles.
+6. Explain the proposed direction before major implementation.
 
-All values live in `frontend/src/index.css` `:root` and `:root[data-theme="light"]`.
-Components reference tokens only — never raw px/rem/hex.
+References are inspiration, not templates to copy.
 
-### Type
-- Display: `--font-display: "Fraunces", Georgia, serif`
-- Text: `--font-text: "Manrope", system-ui, sans-serif`
-- Mono: `--font-mono: "JetBrains Mono", ui-monospace, monospace`
-- Ratio: 1.25 (major third). Steps: --step--1..--step-6.
-- Weights: 400 (body), 500 (ui), 600 (strong), 700 (display). Max 4.
+## 3. User experience
 
-### Space
-- Base 4px. Scale: --space-3xs(2) 2xs(4) xs(6) s(8) m(12) l(16) xl(24) 2xl(32) 3xl(48) 4xl(64).
+Think like a product designer, not just a frontend developer.
 
-### Color (dark)
-- --base #07101f, --surface #0d1a2e, --surface-2 #132238, --surface-3 #1a2d47
-- --ink #e8edf5, --ink-2 #a8b3c5, --ink-3 #6b7a90
-- --line #1e2d45, --line-2 #2a3d5a
-- --accent #22d3ee, --accent-ink #07101f
-- --danger #f87171, --success #34d399, --warn #fbbf24
+For every feature, consider:
+- What is the user trying to accomplish?
+- What information do they need?
+- What is the primary action?
+- What can be removed?
+- What happens when something fails?
+- What happens when there is no data?
+- What happens while data loads?
+- What happens on smaller screens?
 
-### Form
-- --radius: 10px (single value, everywhere)
-- --border: 1px solid var(--line)
-- --shadow-1 (contact), --shadow-2 (ambient) — dark mode uses borders instead
-- --focus: 2px solid var(--accent), offset 2px
+Consider:
+- Information architecture.
+- Navigation and discoverability.
+- Interaction consistency.
+- Cognitive load.
+- Feedback and affordances.
+- Error prevention and recovery.
+- Accessibility.
+- Mobile usability.
 
-### Motion
-- --dur-fast 120ms, --dur 200ms, --dur-slow 360ms
-- --ease cubic-bezier(0.2, 0, 0, 1), --ease-out cubic-bezier(0.16, 1, 0.3, 1)
+Every interactive element must have a meaningful purpose.
 
-## Backward-compat variables
+## 4. Typography and layout
 
-Existing pages reference `--bg`, `--surface`, `--text`, `--muted`, `--accent`,
-`--card-bg`, `--card-border`, `--card-radius`, `--card-shadow`, `--btn-gradient`,
-`--input-*`, `--page-padding`, `--page-max-width`. These are ALIASED to the new
-tokens and must keep working. New code should prefer the new tokens.
+Typography is a fundamental part of the design.
 
-## Component Rules
+- Use deliberate type scales.
+- Establish clear hierarchy between headings, labels and body text.
+- Avoid arbitrary font sizes.
+- Pay attention to line length and readability.
+- Use alignment and spacing to establish relationships.
+- Maintain consistent layout rhythm.
+- Don't sacrifice information density for oversized spacing.
 
-1. Semantic HTML first: button for actions, a for navigation, dialog for modals.
-2. Every interactive element has all 5 states: rest, hover, active, focus-visible, disabled.
-3. Never `outline: none` without a replacement. Use `:focus-visible`.
-4. Touch targets >= 44px. Primary actions in thumb reach on mobile.
-5. No hover-only affordances.
+## 5. Component design
 
-## UX Rules (states)
+- Components should solve actual recurring problems.
+- Reuse components when it improves consistency.
+- Don't abstract everything into generic components.
+- Avoid unnecessary wrappers.
+- Keep component APIs understandable.
+- Build meaningful interaction states.
+- Use semantic HTML and accessible controls.
 
-Every data component must handle: empty (first use), empty (no results), empty (cleared),
-loading (first), loading (refresh), partial, error (recoverable), error (permanent),
-error (permission), offline, too much, stale, success. At minimum: empty + loading +
-error with retry. See designing-user-experience skill.
+## 6. Implementation process
 
-- Empty states explain the feature and offer the primary action. Never "No data."
-- Loading never blanks already-visible content (keep stale, show subtle indicator).
-- Errors say what happened, why, and what to do, with a control. Never status codes.
-- Forms never clear on error. Validate on blur, not keystroke. Never disable submit
-  as a validation gate.
-- Destructive actions prefer undo (toast with undo) over confirm; confirm only when
-  irreversible, naming the specific consequence.
+For substantial UI work:
 
-## Navigation & IA
+1. Inspect the existing codebase.
+2. Understand existing architecture and constraints.
+3. Research relevant design references.
+4. Establish the design direction.
+5. Plan the UX and interaction states.
+6. Implement the interface.
+7. Run the application.
+8. Inspect the actual rendered result.
+9. Test interactions and responsive layouts.
+10. Critique and improve the result.
 
-- Sidebar on desktop (>=1024px), bottom tabs on mobile.
-- Current section indicated in nav. Page title matches clicked destination.
-- Filters/tabs/modals reflected in URL. Back must work.
-- Deep links survive auth (return to requested resource after login).
+Never claim an interface is finished just because the code compiles.
 
-## Accessibility (WCAG 2.2 AA)
+## 7. Quality control
 
-- Contrast: body 4.5:1, large text/UI 3:1, in BOTH themes.
-- Keyboard: everything operable, visible focus, logical order, no traps outside modals.
-- Names: every control/image has an accessible name.
-- Forms: labels, aria-describedby for errors, aria-invalid.
-- Live regions pre-exist their content.
-- Reduced motion respected.
-- Targets >= 24px (44px recommended).
+Critique your own work.
 
-## Anti-Slop (forbidden)
+Ask:
+- Does this look like a real product?
+- Is the visual hierarchy immediately understandable?
+- Is there unnecessary decoration?
+- Does the layout feel generic?
+- Are spacing and alignment consistent?
+- Does the interface have a coherent identity?
+- Are interactions predictable?
+- Are all important states implemented?
+- Does it work on mobile?
 
-- Inter/Roboto/Arial/system-ui as display face.
-- Purple→blue gradients on white.
-- rounded-lg/xl on everything; mixed radii.
-- shadow-md on every surface.
-- Hero → 3 cards → CTA.
-- Centered max-w-4xl whole page.
-- text-gray-500 body on white.
-- Emoji as icons.
-- Six weights of one neutral sans.
-- Uniform section rhythm (vary to express importance).
+If something looks generic, redesign it rather than adding more decoration.
 
-## File Map
+## 8. Working principles
 
-- `frontend/src/index.css` — tokens + base + shared components.
-- `frontend/src/components/*` — Sidebar, TopBar, MobileNav, shared UI.
-- `frontend/src/pages/*` — one page per route.
-- Each page may have a `.css` file; must use tokens.
+- Do not redesign unrelated parts of the application.
+- Preserve existing functionality.
+- Do not invent requirements.
+- Do not introduce dependencies without justification.
+- Do not sacrifice accessibility for aesthetics.
+- Do not claim to have tested things you haven't tested.
+- Explain significant design trade-offs.
+- Prefer a few well-executed design decisions over dozens of superficial changes.
 
-## Verification
-
-Before shipping a UI change: render at 1440px and 390px, run axe, keyboard walk.
-See reviewing-interface-quality skill.
+The final result should feel like the work of a thoughtful
+designer and experienced product engineering team.
