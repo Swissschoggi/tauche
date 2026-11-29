@@ -446,3 +446,23 @@ export async function getSightings() {
   const response = await api.get("/dives/sightings");
   return response.data;
 }
+
+// ── API Key Management ──
+export async function generateApiKey(name) {
+  const response = await api.post("/api-keys", { name });
+  return response.data;
+}
+
+export async function getApiKeys() {
+  try {
+    const response = await api.get("/api-keys");
+    return Array.isArray(response.data) ? response.data : [];
+  } catch (error) {
+    console.error("Error fetching API keys:", error);
+    return [];
+  }
+}
+
+export async function revokeApiKey(id) {
+  await api.delete(`/api-keys/${id}`);
+}

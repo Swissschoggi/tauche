@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
     
     private final JwtAuthenticationFilter jwtAuthFilter;
+    private final ApiKeyAuthenticationFilter apiKeyAuthFilter;
     private final AuthenticationProvider authenticationProvider;
 
     @Value("${ALLOWED_ORIGINS:http://localhost:5173}")
@@ -94,6 +95,7 @@ public class SecurityConfig {
                     .maxAgeInSeconds(31536000)
                 )
             )
+            .addFilterBefore(apiKeyAuthFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

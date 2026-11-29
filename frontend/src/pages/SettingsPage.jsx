@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import { getDiverProfile } from "../api/diveApi"
-import { Sliders, Shield, Activity } from "lucide-react"
+import { getDiverProfile, generateApiKey, getApiKeys, revokeApiKey } from "../api/diveApi"
+import { Sliders, Shield, Activity, Key, Copy, Check, Trash2, Plus, Eye, EyeOff } from "lucide-react"
 import "./SettingsPage.css"
 
 export default function SettingsPage() {
@@ -15,6 +15,15 @@ export default function SettingsPage() {
   const [latency, setLatency] = useState(null)
   const [saveStatus, setSaveStatus] = useState("")
 
+  const [apiKeys, setApiKeys] = useState([])
+  const [newKeyName, setNewKeyName] = useState("")
+  const [newKeyValue, setNewKeyValue] = useState(null)
+  const [showKeyValue, setShowKeyValue] = useState(true)
+  const [apiKeyLoading, setApiKeyLoading] = useState(false)
+  const [copiedKeyId, setCopiedKeyId] = useState(null)
+  const [revokingKeyId, setRevokingKeyId] = useState(null)
+  const [apiKeyError, setApiKeyError] = useState("")
+
   useEffect(() => {
     async function checkBackendAndLoadProfile() {
       const startTime = performance.now()
@@ -24,6 +33,7 @@ export default function SettingsPage() {
         const endTime = performance.now()
         setLatency(Math.round(endTime - startTime))
         setBackendStatus("online")
+        loadApiKeys()
       } catch (err) {
         console.error("Backend node handshake failed:", err)
         setBackendStatus("offline")
@@ -31,6 +41,11 @@ export default function SettingsPage() {
     }
     checkBackendAndLoadProfile()
   }, [])
+
+  async function loadApiKeys() {
+    const keys = await getApiKeys()
+    setApiKeys(keys)
+  }
 
   function handleSaveChanges(e) {
     e.preventDefault()
@@ -40,6 +55,54 @@ export default function SettingsPage() {
       setSaveStatus("Preferences successfully synced!")
       setTimeout(() => setSaveStatus(""), 2000)
     }, 600)
+  }
+
+  async function handleGenerateKey(e) {
+    e.preventDefault()
+    if (!newKeyName.trim()) return
+    setApiKeyLoading(true)
+    setApiKeyError("")
+    try {
+      const response = await generateApiKey(newKeyName.trim())
+      setNewKeyValue(response.key)
+      setNewKeyName("")
+      await loadApiKeys()
+    } catch (err) {
+      setApiKeyError("Failed to generate API key")
+      console.error(err)
+    } finally {
+      setApiKeyLoading(false)
+    }
+  }
+
+  async function handleRevokeKey(keyId) {
+    setRevokingKeyId(keyId)
+    try {
+      await revokeApiKey(keyId)
+      await loadApiKeys()
+    } catch (err) {
+      console.error("Failed to revoke key:", err)
+    } finally {
+      setRevokingKeyId(null)
+    }
+  }
+
+  function handleCopyKey(key) {
+    navigator.clipboard.writeText(key)
+    setCopiedKeyId("new")
+    setTimeout(() => setCopiedKeyId(null), 2000)
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return "Never"
+    return new Date(dateStr).toLocaleDateString("en-US", {
+      year: "numeric", month: "short", day: "numeric"
+    })
+  }
+
+  function isExpired(expiresAt) {
+    if (!expiresAt) return false
+    return new Date(expiresAt) < new Date()
   }
 
   return (
@@ -114,6 +177,105 @@ export default function SettingsPage() {
               <span className="node-tag">Authenticated Session</span>
             </div>
           </div>
+        </div>
+
+        {/* API Keys Section */}
+        <div className="settings-card api-keys-card">
+          <h3><Key size={18} /> API Keys</h3>
+          <p className="api-keys-description">
+            Generate API keys to import dives into other applications. Keys expire after 365 days.
+          </p>
+
+          {/* New Key Display */}
+          {newKeyValue && (
+            <div className="new-key-display">
+              <div className="new-key-header">
+                <Check size={16} /> New API Key Generated
+              </div>
+              <p className="new-key-warning">
+                Copy this key now. It will not be shown again.
+              </p>
+              <div className="new-key-value">
+                <code>{showKeyValue ? newKeyValue : "••••••••••••••••••••••••••••••••••••••••••••••••"}</code>
+                <button
+                  type="button"
+                  className="key-icon-btn"
+                  onClick={() => setShowKeyValue(!showKeyValue)}
+                  title={showKeyValue ? "Hide key" : "Show key"}
+                >
+                  {showKeyValue ? <EyeOff size={14} /> : <Eye size={14} />}
+                </button>
+                <button
+                  type="button"
+                  className="key-icon-btn"
+                  onClick={() => handleCopyKey(newKeyValue)}
+                  title="Copy to clipboard"
+                >
+                  {copiedKeyId === "new" ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Generate New Key */}
+          <form className="api-key-form" onSubmit={handleGenerateKey}>
+            <input
+              type="text"
+              className="api-key-input"
+              placeholder="Key name (e.g. Subsurface, DiveDesk...)"
+              value={newKeyName}
+              onChange={(e) => setNewKeyName(e.target.value)}
+              maxLength={100}
+            />
+            <button
+              type="submit"
+              className="api-key-generate-btn"
+              disabled={apiKeyLoading || !newKeyName.trim()}
+            >
+              <Plus size={14} />
+              {apiKeyLoading ? "Generating..." : "Generate"}
+            </button>
+          </form>
+          {apiKeyError && <p className="api-key-error">{apiKeyError}</p>}
+
+          {/* Existing Keys List */}
+          {apiKeys.length > 0 && (
+            <div className="api-keys-list">
+              <div className="api-keys-list-header">
+                <span>Name</span>
+                <span>Created</span>
+                <span>Last Used</span>
+                <span>Expires</span>
+                <span></span>
+              </div>
+              {apiKeys.map((key) => (
+                <div key={key.id} className={`api-key-row ${!key.isActive ? "revoked" : ""} ${isExpired(key.expiresAt) ? "expired" : ""}`}>
+                  <span className="api-key-name">{key.name}</span>
+                  <span className="api-key-date">{formatDate(key.createdAt)}</span>
+                  <span className="api-key-date">{formatDate(key.lastUsedAt)}</span>
+                  <span className="api-key-date">{formatDate(key.expiresAt)}</span>
+                  <span className="api-key-actions">
+                    {key.isActive && !isExpired(key.expiresAt) && (
+                      <button
+                        className="key-revoke-btn"
+                        onClick={() => handleRevokeKey(key.id)}
+                        disabled={revokingKeyId === key.id}
+                        title="Revoke key"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
+                    {!key.isActive && <span className="key-status-badge revoked">Revoked</span>}
+                    {key.isActive && isExpired(key.expiresAt) && <span className="key-status-badge expired">Expired</span>}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {apiKeys.length === 0 && (
+            <p className="api-keys-empty">No API keys generated yet.</p>
+          )}
         </div>
       </div>
     </div>
