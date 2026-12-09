@@ -447,6 +447,15 @@ export async function getSightings() {
   return response.data;
 }
 
+// ── Logbook export ──
+export async function exportLogbook({ from, to, units = "metric" } = {}) {
+  const params = { units }
+  if (from) params.from = from
+  if (to) params.to = to
+  const response = await api.get("/logbook/export", { params, responseType: "blob" })
+  return response
+}
+
 // ── API Key Management ──
 export async function generateApiKey(name) {
   const response = await api.post("/api-keys", { name });

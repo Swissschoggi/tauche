@@ -5,6 +5,50 @@
   box-sizing: border-box;
 }
 
+.profile-export-card {
+  width: 100%;
+  max-width: 450px;
+  margin: var(--space-xl) auto 0;
+}
+
+.profile-export-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-s);
+}
+
+.profile-export-title svg {
+  color: var(--accent);
+}
+
+.profile-export-copy {
+  color: var(--ink-3);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.profile-export-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-m);
+  align-items: end;
+}
+
+.profile-export-form .field {
+  margin-bottom: 0;
+}
+
+.profile-export-form .btn {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 520px) {
+  .profile-export-form {
+    grid-template-columns: 1fr;
+  }
+}
+
 .profile-card {
   width: 100%;
   max-width: 450px;
