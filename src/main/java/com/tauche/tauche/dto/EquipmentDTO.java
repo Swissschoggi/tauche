@@ -38,11 +38,25 @@ public class EquipmentDTO {
     @Size(max = 2000)
     private String lastServiceNotes;
 
+    // Cylinder-specific (nullable for non-tank gear).
+    private LocalDate hydroTestDate;
+    private LocalDate visualInspectionDate;
+    private Double cylinderVolumeLiters;
+
     private long totalDivesWithGear;
     private long totalMinutesWithGear;
     private long divesSinceLastService;
     private long daysRemainingUntilService;
     private boolean requiresService;
+
+    // Derived cylinder inspection status (computed server-side from the dates).
+    private boolean cylinder;
+    private LocalDate nextHydroTestDate;
+    private LocalDate nextVisualInspectionDate;
+    private long hydroDaysRemaining;
+    private long vipDaysRemaining;
+    private boolean requiresHydroTest;
+    private boolean requiresVisualInspection;
 
     public EquipmentDTO() {}
 
@@ -74,6 +88,26 @@ public class EquipmentDTO {
     public void setPurchasePrice(Double purchasePrice) { this.purchasePrice = purchasePrice; }
     public String getLastServiceNotes() { return lastServiceNotes; }
     public void setLastServiceNotes(String lastServiceNotes) { this.lastServiceNotes = lastServiceNotes; }
+    public LocalDate getHydroTestDate() { return hydroTestDate; }
+    public void setHydroTestDate(LocalDate hydroTestDate) { this.hydroTestDate = hydroTestDate; }
+    public LocalDate getVisualInspectionDate() { return visualInspectionDate; }
+    public void setVisualInspectionDate(LocalDate visualInspectionDate) { this.visualInspectionDate = visualInspectionDate; }
+    public Double getCylinderVolumeLiters() { return cylinderVolumeLiters; }
+    public void setCylinderVolumeLiters(Double cylinderVolumeLiters) { this.cylinderVolumeLiters = cylinderVolumeLiters; }
+    public boolean isCylinder() { return cylinder; }
+    public void setCylinder(boolean cylinder) { this.cylinder = cylinder; }
+    public LocalDate getNextHydroTestDate() { return nextHydroTestDate; }
+    public void setNextHydroTestDate(LocalDate nextHydroTestDate) { this.nextHydroTestDate = nextHydroTestDate; }
+    public LocalDate getNextVisualInspectionDate() { return nextVisualInspectionDate; }
+    public void setNextVisualInspectionDate(LocalDate nextVisualInspectionDate) { this.nextVisualInspectionDate = nextVisualInspectionDate; }
+    public long getHydroDaysRemaining() { return hydroDaysRemaining; }
+    public void setHydroDaysRemaining(long hydroDaysRemaining) { this.hydroDaysRemaining = hydroDaysRemaining; }
+    public long getVipDaysRemaining() { return vipDaysRemaining; }
+    public void setVipDaysRemaining(long vipDaysRemaining) { this.vipDaysRemaining = vipDaysRemaining; }
+    public boolean isRequiresHydroTest() { return requiresHydroTest; }
+    public void setRequiresHydroTest(boolean requiresHydroTest) { this.requiresHydroTest = requiresHydroTest; }
+    public boolean isRequiresVisualInspection() { return requiresVisualInspection; }
+    public void setRequiresVisualInspection(boolean requiresVisualInspection) { this.requiresVisualInspection = requiresVisualInspection; }
     public long getTotalDivesWithGear() { return totalDivesWithGear; }
     public void setTotalDivesWithGear(long totalDivesWithGear) { this.totalDivesWithGear = totalDivesWithGear; }
     public long getTotalMinutesWithGear() { return totalMinutesWithGear; }

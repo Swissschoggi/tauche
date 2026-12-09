@@ -621,7 +621,63 @@
     font-size: 14px;
   }
   
-  .equipment-meta-row {
+.equipment-inspection-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
+
+.equipment-inspection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding: var(--space-s) var(--space-m);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.equipment-inspection-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ink-3);
+}
+
+.equipment-inspection-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.equipment-inspection--ok {
+  border-color: var(--line-2);
+}
+
+.equipment-inspection--soon {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.equipment-inspection--soon .equipment-inspection-value {
+  color: var(--warn);
+}
+
+.equipment-inspection--due {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.equipment-inspection--due .equipment-inspection-value {
+  color: var(--danger);
+}
+
+.equipment-inspection--missing .equipment-inspection-value {
+  color: var(--ink-3);
+}
+
+.equipment-meta-row {
     flex-direction: column;
     align-items: flex-start;
   }
