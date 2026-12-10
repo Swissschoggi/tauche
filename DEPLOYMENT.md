@@ -436,13 +436,23 @@ same-origin API client does not support). Recommended approach:
   and the Dockerfile path to `/Dockerfile`. Do **not** point Coolify at the
   published `swissschoggi/tauche` image if you want your changes deployed.
 - If you deploy the repo's Docker Compose file, the `app` service now declares
-  `build: .`, so Coolify builds the checkout instead of only pulling the image.
+  `build: .` and forwards `SOURCE_COMMIT` to both the build and the container.
+  Coolify builds the checkout instead of only pulling the image.
 - The backend reads Coolify's runtime `SOURCE_COMMIT` automatically, so
   `GET /api/version` shows the deployed commit with no extra configuration.
 - To bake the commit into the **frontend** too, enable **Advanced → Build →
-  Source commit availability → Available during build** and redeploy. The
-  Dockerfile declares `ARG SOURCE_COMMIT`. Without this toggle the frontend
-  shows `unknown` while the server reports the real commit.
+  Source commit availability → Available during build** and redeploy (the
+  Compose file also forwards it as a build arg). The Dockerfile declares
+  `ARG SOURCE_COMMIT`. Without it the frontend shows `unknown` while the
+  server reports the real commit.
+- After a redeploy, existing browsers may keep the previous PWA shell. Update
+  the service worker once (DevTools → Application → Service Workers →
+  Unregister, then reload), or use **Settings → About & Updates → Reset cached
+  app** once the new shell is loaded.
+- If the UI is stuck on an old build (or a page/globe is blank), open
+  `https://your-host/api/reset`. `/api/**` bypasses the service worker's SPA
+  fallback, so this always loads from the server, clears the worker/caches and
+  reloads the current build. No login or data changes are involved.
 - Optionally set `APP_VERSION` (e.g. a release tag) for a human-readable
   version in Settings and the sidebar.
 - Mount a persistent volume at `/app/uploads` and set `JWT_SECRET`,
@@ -520,6 +530,7 @@ sudo chown -R 100:101 uploads
 | Login always 401 | Wrong password / admin not bootstrapped | Check `ADMIN_EMAIL`/`ADMIN_PASSWORD`; registration requires 8+ chars with upper/lower/digit. |
 | Port already in use | Another process on 8989/8080 | Change host port in compose or `PORT`. |
 | Slow first request (Render free tier) | Cold start | Expected; wait ~30s. |
+| UI stuck on old build / blank map after deploy | Stale PWA service worker | Visit `/api/reset` (bypasses the cached shell) or unregister the SW in DevTools. |
 | Schema missing columns after upgrade | `ddl-auto=update` didn't migrate | Apply `V2`/`V3` SQL manually (§5). |
 
 ---

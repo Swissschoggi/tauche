@@ -1,9 +1,6 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: tauche-postgres
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-dive_master}
@@ -28,8 +25,12 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Coolify exposes SOURCE_COMMIT for Compose interpolation; forward it so
+      # the frontend bundle can show the deployed commit. Both are optional.
+      args:
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-}
+        APP_VERSION: ${APP_VERSION:-}
     image: swissschoggi/tauche:latest
-    container_name: tauche-app
     restart: always
     depends_on:
       postgres:
@@ -43,6 +44,10 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://172.168.1.143:8989}
+      # Runtime build metadata (Coolify supplies SOURCE_COMMIT).
+      SOURCE_COMMIT: ${SOURCE_COMMIT:-unknown}
+      APP_VERSION: ${APP_VERSION:-}
+      BUILD_TIME: ${BUILD_TIME:-unknown}
     volumes:
       - ./uploads:/app/uploads
     networks:
