@@ -4,6 +4,7 @@ import { getDiverProfile, generateApiKey, getApiKeys, revokeApiKey } from "../ap
 import { Sliders, Shield, Activity, Key, Copy, Check, Trash2, Plus, Eye, EyeOff, Download, CheckCircle2, Info, RefreshCw, RotateCw } from "lucide-react"
 import { useInstallPrompt } from "../hooks/useInstallPrompt"
 import { useUpdateCheck } from "../hooks/useUpdateCheck"
+import { resetAppCache } from "../pwa/resetAppCache"
 import { APP_VERSION, APP_COMMIT, APP_BUILD_TIME, formatBuildTime, shortCommit, displayVersion } from "../version"
 import "./SettingsPage.css"
 
@@ -254,7 +255,14 @@ export default function SettingsPage() {
                 <RotateCw size={16} /> Reload to update
               </button>
             )}
+            <button type="button" className="btn" onClick={resetAppCache}>
+              <Trash2 size={16} /> Reset cached app
+            </button>
           </div>
+          <p className="update-meta">
+            Reset the cached app if Tauche stays on an old build, a page goes
+            blank, or the map/globe does not load.
+          </p>
 
           {updateMessage && (
             <p
