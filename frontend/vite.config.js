@@ -7,14 +7,16 @@ import { VitePWA } from 'vite-plugin-pwa'
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 
 function resolveCommit() {
-  if (process.env.VITE_GIT_COMMIT) return process.env.VITE_GIT_COMMIT
+  // Coolify: SOURCE_COMMIT (build arg when "Available during build").
+  // Manual Docker builds: GIT_COMMIT. Local builds: ask git.
+  const fromEnv = process.env.VITE_SOURCE_COMMIT || process.env.VITE_GIT_COMMIT
+  if (fromEnv) return fromEnv
   try {
     return execSync('git rev-parse --short HEAD', {
       stdio: ['ignore', 'pipe', 'ignore'],
     }).toString().trim()
   } catch {
-    // .git is not copied into the Docker build context; pass GIT_COMMIT as a
-    // build arg to populate this in production images.
+    // .git is not copied into the Docker build context.
     return 'unknown'
   }
 }

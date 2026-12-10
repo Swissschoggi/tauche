@@ -25,6 +25,17 @@ class VersionControllerTest {
     }
 
     @Test
+    void prefersCoolifySourceCommit() {
+        VersionController controller = new VersionController();
+        ReflectionTestUtils.setField(controller, "sourceCommit", "coolify123");
+        ReflectionTestUtils.setField(controller, "gitCommit", "manual123");
+
+        Map<String, String> info = controller.getVersion();
+
+        assertEquals("coolify123", info.get("commit"));
+    }
+
+    @Test
     void fallsBackWhenMetadataIsMissing() {
         VersionController controller = new VersionController();
 

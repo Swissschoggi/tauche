@@ -18,6 +18,10 @@ public class VersionController {
     @Value("${APP_VERSION:}")
     private String appVersion;
 
+    // Coolify injects SOURCE_COMMIT into the running container by default.
+    @Value("${SOURCE_COMMIT:}")
+    private String sourceCommit;
+
     @Value("${GIT_COMMIT:}")
     private String gitCommit;
 
@@ -28,7 +32,7 @@ public class VersionController {
     public Map<String, String> getVersion() {
         Map<String, String> info = new LinkedHashMap<>();
         info.put("version", firstNonBlank(appVersion, implementationVersion(), "dev"));
-        info.put("commit", firstNonBlank(gitCommit, "unknown"));
+        info.put("commit", firstNonBlank(sourceCommit, gitCommit, "unknown"));
         info.put("buildTime", firstNonBlank(buildTime, "unknown"));
         return info;
     }

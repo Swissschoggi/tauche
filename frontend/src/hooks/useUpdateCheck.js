@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 import { getAppVersion } from "../api/diveApi"
-import { APP_COMMIT, APP_VERSION } from "../version"
+import { APP_COMMIT, APP_VERSION, shortCommit } from "../version"
 
 const PLACEHOLDERS = new Set(["", "dev", "unknown", "0.0.0", "null"])
 
@@ -78,7 +78,7 @@ export function useUpdateCheck() {
 
     const commitMismatch = isMeaningful(APP_COMMIT)
       && isMeaningful(server?.commit)
-      && server.commit !== APP_COMMIT
+      && shortCommit(server.commit) !== shortCommit(APP_COMMIT)
     const versionMismatch = isMeaningful(APP_VERSION)
       && isMeaningful(server?.version)
       && server.version !== APP_VERSION
