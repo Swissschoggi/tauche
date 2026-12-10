@@ -16,6 +16,7 @@ const DiveForm = lazy(() => import("./pages/DiveFormPage"))
 const DiveInfo = lazy(() => import("./pages/DiveInfo"))
 const MapPage = lazy(() => import("./pages/MapPage"))
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"))
+const PlannerPage = lazy(() => import("./pages/PlannerPage"))
 const RegisterPage = lazy(() => import("./pages/RegisterPage"))
 const ProfilePage = lazy(() => import("./pages/ProfilePage"))
 const SettingsPage = lazy(() => import("./pages/SettingsPage"))
@@ -59,6 +60,7 @@ function App() {
                 <Route path="/dives/:id" element={<ProtectedRoute><DiveInfo /></ProtectedRoute>} />
                 <Route path="/map" element={<ProtectedRoute><MapPage /></ProtectedRoute>} />
                 <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
+                <Route path="/planner" element={<ProtectedRoute><PlannerPage /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
                 <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
                 <Route path="/certification" element={<ProtectedRoute><CertificationPage /></ProtectedRoute>} />
