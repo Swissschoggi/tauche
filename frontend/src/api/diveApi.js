@@ -447,6 +447,22 @@ export async function getSightings() {
   return response.data;
 }
 
+// ── Dive sites ──
+export async function getDiveSites() {
+  try {
+    const response = await api.get("/sites")
+    return Array.isArray(response.data) ? response.data : []
+  } catch (error) {
+    console.error("Error fetching dive sites:", error)
+    return []
+  }
+}
+
+export async function getDiveSite(id) {
+  const response = await api.get(`/sites/${id}`)
+  return response.data
+}
+
 // ── API Key Management ──
 export async function generateApiKey(name) {
   const response = await api.post("/api-keys", { name });

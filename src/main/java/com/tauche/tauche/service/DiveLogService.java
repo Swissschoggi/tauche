@@ -22,6 +22,7 @@ public class DiveLogService {
 
     private final DiveLogRepository repository;
     private final GalleryImageRepository galleryImageRepository;
+    private final DiveSiteService diveSiteService;
 
     public List<DiveLog> getAll() {
         return repository.findAll();
@@ -40,6 +41,7 @@ public class DiveLogService {
         if (diveLog.getNotes() != null) {
             diveLog.setNotes(stripHtml(diveLog.getNotes()));
         }
+        diveSiteService.resolveOrCreate(diveLog.getDiver(), diveLog);
         return repository.save(diveLog);
     }
 
@@ -82,6 +84,8 @@ public class DiveLogService {
             existing.setEquipmentUsed(incomingData.getEquipmentUsed());
             log.info("After setting - existing equipment size: {}", existing.getEquipmentUsed().size());
         }
+
+        diveSiteService.resolveOrCreate(existing.getDiver(), existing);
 
         DiveLog saved = repository.save(existing);
         log.info("After save - saved equipment size: {}", saved.getEquipmentUsed() != null ? saved.getEquipmentUsed().size() : 0);

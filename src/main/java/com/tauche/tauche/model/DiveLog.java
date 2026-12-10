@@ -34,7 +34,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
-@EqualsAndHashCode(exclude = {"equipmentUsed", "diver", "galleryImages"})
+@EqualsAndHashCode(exclude = {"equipmentUsed", "diver", "galleryImages", "site"})
 @Entity
 @Builder
 @NoArgsConstructor
@@ -127,6 +127,13 @@ public class DiveLog {
     @JoinColumn(name = "diver_id", nullable = false)
     @JsonIgnore
     private Diver diver;
+
+    // First-class dive site. Nullable for rows created before the site
+    // backfill; DiveSiteService links existing text-based locations lazily.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dive_site_id")
+    @JsonIgnore
+    private DiveSite site;
 
     @Builder.Default
     @ManyToMany(fetch = FetchType.LAZY, cascade = { CascadeType.PERSIST, CascadeType.MERGE })

@@ -18,6 +18,10 @@ public interface DiveLogRepository extends JpaRepository<DiveLog, Long> {
     List<DiveLog> findByDiverIdWithEquipment(@Param("diverId") Long diverId);
     Optional<DiveLog> findByShareToken(String shareToken);
 
+    List<DiveLog> findByDiverIdAndSiteIsNull(Long diverId);
+
+    List<DiveLog> findBySiteId(Long siteId);
+
     long countByDiverId(Long diverId);
 
     long count();

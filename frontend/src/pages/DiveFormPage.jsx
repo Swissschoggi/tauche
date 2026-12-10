@@ -5,7 +5,6 @@ import { diveFormSchema } from "../form/diveFormSchema"
 import { Settings } from "lucide-react"
 import { TANK_PRESETS } from '../constants/tankPresets'
 import { useToast } from "../context/ToastContext"
-import { useDiveSites } from '../hooks/useDiveSites'
 import "./DiveFormPage.css"
 
 export default function DiveFormPage() {
