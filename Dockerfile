@@ -6,6 +6,12 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm install
 COPY frontend/ .
+# Build metadata is baked into the bundle. Pass these as build args to show a
+# real version/commit in Settings and the update checker.
+ARG GIT_COMMIT=unknown
+ARG APP_VERSION=
+ENV VITE_GIT_COMMIT=$GIT_COMMIT
+ENV VITE_APP_VERSION=$APP_VERSION
 # This creates the /app/frontend/dist directory
 RUN npm run build
 
@@ -35,6 +41,14 @@ RUN mvn package -DskipTests
 # ========================================================
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
+
+# Runtime build metadata served by GET /api/version.
+ARG GIT_COMMIT=unknown
+ARG APP_VERSION=
+ARG BUILD_TIME=unknown
+ENV GIT_COMMIT=$GIT_COMMIT
+ENV APP_VERSION=$APP_VERSION
+ENV BUILD_TIME=$BUILD_TIME
 
 RUN addgroup -S app && adduser -S app -G app && mkdir -p /app/uploads && chown -R app:app /app
 
