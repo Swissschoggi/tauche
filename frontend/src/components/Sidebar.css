@@ -49,4 +49,21 @@
 }
 .sidebar-theme { color: var(--ink-2); }
 
+.sidebar-version {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m) 0;
+  margin-top: var(--space-3xs);
+  border-top: var(--border);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.sidebar-version__commit {
+  color: var(--ink-3);
+}
+
 @media (max-width: 1024px) { .sidebar { display: none; } }

@@ -165,6 +165,11 @@ export async function deleteDive(id) {
   return response.data;
 }
 
+export async function getAppVersion() {
+  const response = await api.get("/version")
+  return response.data
+}
+
 export async function getDiverProfile() {
   const response = await api.get("/auth/profile");
   return response.data;

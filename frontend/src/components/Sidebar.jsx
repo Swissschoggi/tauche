@@ -6,6 +6,7 @@ import {
 } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
 import { getDiverProfile } from "../api/diveApi"
+import { APP_VERSION, APP_COMMIT, APP_BUILD_TIME, formatBuildTime } from "../version"
 import "./Sidebar.css"
 
 const items = [
@@ -65,6 +66,10 @@ export default function Sidebar() {
           {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
         </button>
+        <div className="sidebar-version" title={`Built ${formatBuildTime(APP_BUILD_TIME)}`}>
+          <span>v{APP_VERSION}</span>
+          <span className="sidebar-version__commit">{APP_COMMIT}</span>
+        </div>
       </div>
     </aside>
   )

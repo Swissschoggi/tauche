@@ -105,7 +105,11 @@ docker compose up -d
 If you modified the source, build locally and override the image:
 
 ```bash
-docker build -t tauche:local .
+docker build \
+  --build-arg GIT_COMMIT="$(git rev-parse --short HEAD)" \
+  --build-arg APP_VERSION="$(git describe --tags --always --dirty)" \
+  --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  -t tauche:local .
 
 # Option A: edit docker-compose.yml -> image: tauche:local
 # Option B: create docker-compose.override.yml
@@ -121,6 +125,11 @@ docker compose up -d --build
 The `Dockerfile` is a 3-stage build (Node frontend → Maven backend → JRE
 runtime) and bakes the frontend into the JAR, so no separate frontend deploy
 is needed.
+
+The `GIT_COMMIT` / `APP_VERSION` / `BUILD_TIME` build args above populate the
+version shown in **Settings → About & Updates** and the update checker
+(`GET /api/version`). They are optional; without them the UI falls back to
+`dev` / `unknown`.
 
 ### 3.2 Stopping / logs
 
