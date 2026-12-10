@@ -430,6 +430,23 @@ same-origin API client does not support). Recommended approach:
    persistent disk mounted at `/app/uploads`, or accept that images are lost on
    redeploy. The DB rows will then point at missing files.
 
+### 9.1 Coolify (or another self-hosted PaaS)
+
+- Use the repo **Dockerfile** as the build pack. Set the base directory to `/`
+  and the Dockerfile path to `/Dockerfile`. Do **not** point Coolify at the
+  published `swissschoggi/tauche` image if you want your changes deployed.
+- If you deploy the repo's Docker Compose file, the `app` service now declares
+  `build: .`, so Coolify builds the checkout instead of only pulling the image.
+- Mount a persistent volume at `/app/uploads` and set `JWT_SECRET`,
+  `SPRING_DATASOURCE_*` and `ALLOWED_ORIGINS` as usual. Optionally pass
+  `GIT_COMMIT` / `APP_VERSION` / `BUILD_TIME` build args.
+- After a deploy, check `GET /api/version` on the deployed host. If it shows the
+  expected commit, the server is current.
+- If the UI still looks old while `/api/version` is new, the PWA service worker
+  is serving a cached app shell: in Chrome DevTools open **Application → Service
+  Workers → Unregister** (and Clear storage), then reload. On newer builds, use
+  **Settings → About & Updates → Check for updates → Reload to update**.
+
 ---
 
 ## 10. Admin & first login
