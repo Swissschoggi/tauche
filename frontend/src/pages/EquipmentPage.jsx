@@ -1,12 +1,26 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { getEquipmentCloset, addEquipmentItem, removeEquipmentItem, updateEquipmentItem } from "../api/diveApi"
-import { ShieldAlert, CheckCircle, Settings, Plus, Trash2, Calendar, HardDrive, Edit, Save, X, Wrench, DollarSign, Hash, AlertTriangle } from "lucide-react"
+import { ShieldAlert, CheckCircle, Settings, Plus, Trash2, Calendar, HardDrive, Edit, Save, X, Wrench, DollarSign, Hash, AlertTriangle, Gauge } from "lucide-react"
 import "./EquipmentPage.css"
 import { useToast } from "../context/ToastContext"
 import EmptyState from "../components/EmptyState"
 import ErrorState from "../components/ErrorState"
 import { useConfirm } from "../context/ConfirmContext"
+
+// Equipment.category is a free string. Treat the known cylinder/tank values as
+// tanks (covers "Cylinder", "Cylinder Tank", "Tank", etc.).
+function isTankCategory(category) {
+  const normalized = (category || "").toLowerCase()
+  return normalized.includes("cylinder") || normalized.includes("tank")
+}
+
+function inspectionStatus(daysRemaining, hasDate) {
+  if (!hasDate) return { tone: "missing", label: "No record" }
+  if (daysRemaining <= 0) return { tone: "due", label: `${Math.abs(daysRemaining)}d overdue` }
+  if (daysRemaining <= 30) return { tone: "soon", label: `Due in ${daysRemaining}d` }
+  return { tone: "ok", label: `${daysRemaining}d left` }
+}
 
 export default function EquipmentPage() {
   const navigate = useNavigate()
@@ -21,7 +35,8 @@ export default function EquipmentPage() {
     name: "", category: "Regulator", serialNumber: "",
     purchaseDate: "", lastServiceDate: "",
     serviceIntervalDives: 100, serviceIntervalMonths: 12, notes: "",
-    manufacturer: "", model: "", purchasePrice: "", lastServiceNotes: ""
+    manufacturer: "", model: "", purchasePrice: "", lastServiceNotes: "",
+    hydroTestDate: "", visualInspectionDate: "", cylinderVolumeLiters: ""
   })
 
   async function loadCloset() {
@@ -44,8 +59,8 @@ export default function EquipmentPage() {
 
   function sanitizeEquipmentPayload(data) {
     const sanitized = { ...data }
-    const numericFields = ["purchasePrice", "serviceIntervalDives", "serviceIntervalMonths"]
-    const dateFields = ["purchaseDate", "lastServiceDate"]
+    const numericFields = ["purchasePrice", "serviceIntervalDives", "serviceIntervalMonths", "cylinderVolumeLiters"]
+    const dateFields = ["purchaseDate", "lastServiceDate", "hydroTestDate", "visualInspectionDate"]
     numericFields.forEach(f => {
       if (sanitized[f] === "" || sanitized[f] === undefined || sanitized[f] === null) {
         delete sanitized[f]
@@ -163,12 +178,29 @@ export default function EquipmentPage() {
               const timeOverdue = !noService && item.daysRemainingUntilService <= 0
               const divesOverdue = !noService && item.divesSinceLastService >= item.serviceIntervalDives
               const dueSoon = !noService && (diveRatio >= 0.8 || (item.daysRemainingUntilService > 0 && item.daysRemainingUntilService <= 30))
+              const isTank = isTankCategory(item.category)
+              const hydroStatus = inspectionStatus(item.hydroDaysRemaining, item.nextHydroTestDate)
+              const vipStatus = inspectionStatus(item.vipDaysRemaining, item.nextVisualInspectionDate)
+              const dueInspection = hydroStatus.tone === "due"
+                ? "Hydro Test Due"
+                : vipStatus.tone === "due" ? "VIP Due" : null
+              const soonInspection = hydroStatus.tone === "soon"
+                ? "Hydro Due Soon"
+                : vipStatus.tone === "soon" ? "VIP Due Soon" : null
               
               let statusColor = "#22c55e"
               let statusLabel = "Good to Dive"
               let statusIcon = <CheckCircle size={14} />
 
-              if (noService) {
+              if (dueInspection) {
+                statusColor = "#ef4444"
+                statusLabel = dueInspection
+                statusIcon = <ShieldAlert size={14} />
+              } else if (soonInspection) {
+                statusColor = "#eab308"
+                statusLabel = soonInspection
+                statusIcon = <Settings size={14} />
+              } else if (noService) {
                 statusColor = "var(--ink-3)"
                 statusLabel = "No Service History"
                 statusIcon = <Settings size={14} />
@@ -252,6 +284,28 @@ export default function EquipmentPage() {
                           </div>
                         </div>
 
+                        {isTankCategory(editingItem.category) && (
+                          <>
+                            <div className="equipment-edit-row">
+                              <div className="equipment-edit-field">
+                                <label>Cylinder Volume (L)</label>
+                                <input type="number" step="0.1" min="0" value={editingItem.cylinderVolumeLiters || ""} onChange={(e) => updateEditingField("cylinderVolumeLiters", e.target.value)} placeholder="e.g. 12" />
+                              </div>
+                              <div className="equipment-edit-field">
+                                <label>Hydro Test Date</label>
+                                <input type="date" value={editingItem.hydroTestDate || ""} onChange={(e) => updateEditingField("hydroTestDate", e.target.value)} />
+                              </div>
+                            </div>
+
+                            <div className="equipment-edit-row">
+                              <div className="equipment-edit-field">
+                                <label>Visual Inspection (VIP) Date</label>
+                                <input type="date" value={editingItem.visualInspectionDate || ""} onChange={(e) => updateEditingField("visualInspectionDate", e.target.value)} />
+                              </div>
+                            </div>
+                          </>
+                        )}
+
                         <div className="equipment-edit-field full-width">
                           <label>Service Notes</label>
                           <textarea value={editingItem.lastServiceNotes || ""} onChange={(e) => updateEditingField("lastServiceNotes", e.target.value)} placeholder="Notes about last service (what was done, technician, etc.)" rows="2" />
@@ -288,6 +342,7 @@ export default function EquipmentPage() {
                     <h4>{item.name}</h4>
                     {item.manufacturer && <p className="equipment-meta"><Wrench size={12} /> {item.manufacturer} {item.model && `· ${item.model}`}</p>}
                     {item.serialNumber && <p className="equipment-sn"><Hash size={12} /> S/N: {item.serialNumber}</p>}
+                    {isTank && item.cylinderVolumeLiters && <p className="equipment-meta"><Gauge size={12} /> {item.cylinderVolumeLiters} L cylinder</p>}
                     {item.purchasePrice && <p className="equipment-meta"><DollarSign size={12} /> ${parseFloat(item.purchasePrice).toLocaleString()}</p>}
                     
                     <div className="equipment-stats-row">
@@ -328,6 +383,19 @@ export default function EquipmentPage() {
                           </div>
                         </div>
                       </>
+                    )}
+
+                    {isTank && (
+                      <div className="equipment-inspection-row">
+                        <div className={`equipment-inspection equipment-inspection--${hydroStatus.tone}`}>
+                          <span className="equipment-inspection-label">Hydro test</span>
+                          <span className="equipment-inspection-value">{hydroStatus.label}</span>
+                        </div>
+                        <div className={`equipment-inspection equipment-inspection--${vipStatus.tone}`}>
+                          <span className="equipment-inspection-label">Visual inspection</span>
+                          <span className="equipment-inspection-value">{vipStatus.label}</span>
+                        </div>
+                      </div>
                     )}
 
                     {timeOverdue && (
@@ -422,6 +490,25 @@ export default function EquipmentPage() {
                   <input type="number" value={newItem.serviceIntervalMonths} onChange={(e) => setNewItem(p => ({ ...p, serviceIntervalMonths: parseInt(e.target.value) || 12 }))} />
                 </div>
               </div>
+
+              {isTankCategory(newItem.category) && (
+                <>
+                  <div className="equipment-form-group-split">
+                    <div className="equipment-form-group">
+                      <label>Cylinder Volume (L)</label>
+                      <input type="number" step="0.1" min="0" placeholder="e.g. 12" value={newItem.cylinderVolumeLiters} onChange={(e) => setNewItem(p => ({ ...p, cylinderVolumeLiters: e.target.value }))} />
+                    </div>
+                    <div className="equipment-form-group">
+                      <label>Hydro Test Date</label>
+                      <input type="date" value={newItem.hydroTestDate} onChange={(e) => setNewItem(p => ({ ...p, hydroTestDate: e.target.value }))} />
+                    </div>
+                  </div>
+                  <div className="equipment-form-group">
+                    <label>Visual Inspection (VIP) Date</label>
+                    <input type="date" value={newItem.visualInspectionDate} onChange={(e) => setNewItem(p => ({ ...p, visualInspectionDate: e.target.value }))} />
+                  </div>
+                </>
+              )}
 
               <div className="equipment-form-group">
                 <label>Last Service Notes</label>

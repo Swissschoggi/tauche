@@ -83,4 +83,16 @@ public class Equipment {
     
     @Column(name = "last_service_notes", columnDefinition = "TEXT")
     private String lastServiceNotes;
+
+    // Cylinder-specific fields. Nullable on purpose so one equipment table can
+    // hold regulators, computers, suits, etc. Only meaningful when category is
+    // a tank/cylinder type.
+    @Column(name = "hydro_test_date")
+    private LocalDate hydroTestDate;
+
+    @Column(name = "visual_inspection_date")
+    private LocalDate visualInspectionDate;
+
+    @Column(name = "cylinder_volume_liters")
+    private Double cylinderVolumeLiters;
 }
