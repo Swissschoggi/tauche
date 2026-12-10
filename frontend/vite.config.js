@@ -66,7 +66,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the built app shell so the SPA can boot offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
@@ -113,17 +113,10 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
-          {
-            // Satellite tiles used by the globe view (Esri World Imagery).
-            // Free, no-key provider configured in MapPage.
-            urlPattern: ({ url }) => /(^|\.)arcgisonline\.com$/.test(url.hostname),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'tauche-map-tiles',
-              expiration: { maxEntries: 300, maxAgeSeconds: 60 * 60 * 24 * 14 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
+          // Deliberately no route for the globe's cross-origin satellite
+          // tiles. Workbox can cache opaque cross-origin image responses,
+          // and WebGL refuses to upload opaque textures → the globe renders
+          // black. Let the browser's HTTP cache handle those tiles.
         ],
       },
       devOptions: {

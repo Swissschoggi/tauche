@@ -59,6 +59,7 @@ export default function MapPage() {
   const [activePanel,   setActivePanel]   = useState(null) // "search" | "filter" | "stats"
   const [selectedPoint, setSelectedPoint] = useState(null)
   const [hoveredId,     setHoveredId]     = useState(null)
+  const [isOnline,      setIsOnline]      = useState(() => typeof navigator !== "undefined" ? navigator.onLine : true)
 
   const [shops,         setShops]         = useState([])
   const [shopsLoading,  setShopsLoading]  = useState(false)
@@ -72,9 +73,11 @@ export default function MapPage() {
   const suggestTimer = useRef(null)
 
   // Free satellite imagery (Esri World Imagery) - no API key required, no cost.
+  // The static globe/background are self-hosted so the globe still renders
+  // offline or if the tile host is unreachable.
   const satelliteBase = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-  const globeImageUrl = "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-dark.jpg"
-  const backgroundImageUrl = "https://cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png"
+  const globeImageUrl = "/globe/earth-dark.jpg"
+  const backgroundImageUrl = "/globe/night-sky.png"
 
   const telemetryLegend = [
     { hex: "#22d3ee", range: "0-10m", label: "Shallow" },
@@ -182,6 +185,17 @@ export default function MapPage() {
       return () => clearTimeout(t)
     }
   }, [points])
+
+  useEffect(() => {
+    const goOnline = () => setIsOnline(true)
+    const goOffline = () => setIsOnline(false)
+    window.addEventListener("online", goOnline)
+    window.addEventListener("offline", goOffline)
+    return () => {
+      window.removeEventListener("online", goOnline)
+      window.removeEventListener("offline", goOffline)
+    }
+  }, [])
 
   useEffect(() => {
     const handler = (e) => {
@@ -306,7 +320,7 @@ export default function MapPage() {
           height={dimensions.height}
           globeImageUrl={globeImageUrl}
           backgroundImageUrl={backgroundImageUrl}
-          globeTileEngineUrl={(x,y,z) => satelliteBase.replace("{x}",x).replace("{y}",y).replace("{z}",z)}
+          globeTileEngineUrl={isOnline ? (x,y,z) => satelliteBase.replace("{x}",x).replace("{y}",y).replace("{z}",z) : undefined}
           backgroundColor="#07101f"
           waitForGlobeReady={true}
 
