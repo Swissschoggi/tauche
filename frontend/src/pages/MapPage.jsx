@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react"
+import { MeshPhongMaterial } from "three"
 import Globe from "react-globe.gl"
 import { getAllDives, getDiveSites, getNearbyDiveShops, suggestLocations } from "../api/diveApi"
 import { useNavigate } from "react-router-dom"
@@ -10,6 +11,14 @@ import {
   Store, Phone, ExternalLink
 } from "lucide-react"
 import "./MapPage.css"
+
+// Visible fallback for the static globe. If the earth texture cannot load
+// (offline / missing asset), the globe still renders instead of going black.
+const staticGlobeMaterial = new MeshPhongMaterial({
+  color: "#0f3a52",
+  emissive: "#020a14",
+  shininess: 6,
+})
 
 /* ─── Depth → colour (Consistent App Palette) ─────────────────────── */
 function depthToColor(depth) {
@@ -319,6 +328,7 @@ export default function MapPage() {
           width={dimensions.width}
           height={dimensions.height}
           globeImageUrl={globeImageUrl}
+          globeMaterial={staticGlobeMaterial}
           backgroundImageUrl={backgroundImageUrl}
           globeTileEngineUrl={isOnline ? (x,y,z) => satelliteBase.replace("{x}",x).replace("{y}",y).replace("{z}",z) : undefined}
           backgroundColor="#07101f"

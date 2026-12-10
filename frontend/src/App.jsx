@@ -6,6 +6,7 @@ import { ThemeProvider } from "./context/ThemeContext"
 import MobileNavHost from "./components/MobileNavHost"
 import SidebarHost from "./components/SidebarHost"
 import ProtectedRoute from "./components/ProtectedRoute"
+import RouteErrorBoundary from "./components/RouteErrorBoundary"
 import LoginPage from "./pages/LoginPage"
 
 // Route-level code splitting: pages that pull in heavy libraries (leaflet, three/react-globe.gl,
@@ -45,6 +46,7 @@ function App() {
         <ConfirmProvider>
           <BrowserRouter>
             <SidebarHost />
+            <RouteErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
@@ -73,6 +75,7 @@ function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
+            </RouteErrorBoundary>
             <MobileNavHost />
           </BrowserRouter>
         </ConfirmProvider>
