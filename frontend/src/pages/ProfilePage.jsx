@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom"
 import {
   getDiverProfile, getAllDives, logoutUser,
   getBuddies, getPendingBuddyRequests, getOutgoingBuddyRequests, sendBuddyRequest,
-  acceptBuddyRequest, removeBuddy, searchUsers, getBuddyProfile
+  acceptBuddyRequest, removeBuddy, searchUsers, getBuddyProfile, exportLogbook
 } from "../api/diveApi"
-import { Settings, UserPlus, Check, X, Search, Shield, Activity, TrendingUp, Clock, Droplets } from "lucide-react"
+import { Settings, UserPlus, Check, X, Search, Shield, Activity, TrendingUp, Clock, Droplets, Download } from "lucide-react"
 import "./ProfilePage.css"
 import { useConfirm } from "../context/ConfirmContext"
 import { useToast } from "../context/ToastContext"
@@ -27,6 +27,13 @@ export default function ProfilePage() {
   const [buddySuccess, setBuddySuccess] = useState("")
   const [outgoingRequests, setOutgoingRequests] = useState([])
   const [selectedBuddy, setSelectedBuddy] = useState(null)
+
+  const isMetric = JSON.parse(localStorage.getItem("useMetric") ?? "true")
+  const todayIso = new Date().toISOString().slice(0, 10)
+  const [exportFrom, setExportFrom] = useState(`${new Date().getFullYear()}-01-01`)
+  const [exportTo, setExportTo] = useState(todayIso)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState("")
 
   useEffect(() => {
     async function loadDashboardData() {
@@ -142,6 +149,35 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleExportLogbook(e) {
+    e.preventDefault()
+    setExporting(true)
+    setExportError("")
+    try {
+      const res = await exportLogbook({
+        from: exportFrom || undefined,
+        to: exportTo || undefined,
+        units: isMetric ? "metric" : "imperial",
+      })
+      const blob = new Blob([res.data], { type: "application/pdf" })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `tauche-logbook-${todayIso}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+      toast.success("Logbook exported")
+    } catch (err) {
+      console.error("Failed to export logbook:", err)
+      setExportError("Could not export the logbook. Please try again.")
+      toast.error("Logbook export failed")
+    } finally {
+      setExporting(false)
+    }
+  }
+
   if (loading) return <div className="dive-form-page"><div className="card"><h2>Loading Profile Node...</h2></div></div>
 
 const isAdmin = profile?.role === "ADMIN"
@@ -170,24 +206,66 @@ return (
     </div>
 
     {tab === "profile" && (
-      <div className="profile-card">
-        <h2 className="diver-email">{profile?.email || "Diver Account"}</h2>
-        {isAdmin && <span className="admin-badge">Admin</span>}
-        <span className="badge-rank">Verified Deep Diver</span>
+      <>
+        <div className="profile-card">
+          <h2 className="diver-email">{profile?.email || "Diver Account"}</h2>
+          {isAdmin && <span className="admin-badge">Admin</span>}
+          <span className="badge-rank">Verified Deep Diver</span>
 
-        <hr className="divider-line"/>
+          <hr className="divider-line"/>
 
-        <div className="stats-dashboard-grid centering-wrapper">
-          <div className="stat-node centered-node">
-            <span className="stat-label">Logged Descents</span>
-            <span className="stat-val">{stats.totalDives}</span>
+          <div className="stats-dashboard-grid centering-wrapper">
+            <div className="stat-node centered-node">
+              <span className="stat-label">Logged Descents</span>
+              <span className="stat-val">{stats.totalDives}</span>
+            </div>
           </div>
+
+          <button onClick={handleLogout} className="logout-action-btn">
+            Terminate Session (Logout)
+          </button>
         </div>
 
-        <button onClick={handleLogout} className="logout-action-btn">
-          Terminate Session (Logout)
-        </button>
-      </div>
+        <section className="card profile-export-card">
+          <h3 className="profile-export-title"><Download size={18} /> Export logbook</h3>
+          <p className="profile-export-copy">
+            Download a printable PDF for a certifying agency, dive operator or
+            insurer. It includes your diver identity, certifications, a dive
+            table and cumulative totals.
+          </p>
+
+          <form className="profile-export-form" onSubmit={handleExportLogbook}>
+            <label className="field">
+              <span className="field__label">From</span>
+              <input
+                type="date"
+                value={exportFrom}
+                max={exportTo || undefined}
+                onChange={(e) => setExportFrom(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span className="field__label">To</span>
+              <input
+                type="date"
+                value={exportTo}
+                min={exportFrom || undefined}
+                onChange={(e) => setExportTo(e.target.value)}
+              />
+            </label>
+            <button
+              type="submit"
+              className="btn btn--primary"
+              aria-busy={exporting}
+              disabled={exporting}
+            >
+              <Download size={16} />
+              {exporting ? "Preparing…" : "Download PDF"}
+            </button>
+          </form>
+          {exportError && <p className="field__error">{exportError}</p>}
+        </section>
+      </>
     )}
 
     {selectedBuddy && (
