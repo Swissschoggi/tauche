@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { getDiverProfile, generateApiKey, getApiKeys, revokeApiKey } from "../api/diveApi"
-import { Sliders, Shield, Activity, Key, Copy, Check, Trash2, Plus, Eye, EyeOff } from "lucide-react"
+import { Sliders, Shield, Activity, Key, Copy, Check, Trash2, Plus, Eye, EyeOff, Download, CheckCircle2 } from "lucide-react"
+import { useInstallPrompt } from "../hooks/useInstallPrompt"
 import "./SettingsPage.css"
 
 export default function SettingsPage() {
@@ -23,6 +24,7 @@ export default function SettingsPage() {
   const [copiedKeyId, setCopiedKeyId] = useState(null)
   const [revokingKeyId, setRevokingKeyId] = useState(null)
   const [apiKeyError, setApiKeyError] = useState("")
+  const { canInstall, isStandalone, isIos, promptInstall } = useInstallPrompt()
 
   useEffect(() => {
     async function checkBackendAndLoadProfile() {
@@ -175,6 +177,32 @@ export default function SettingsPage() {
               <h4><Shield size={16} /> Account Node</h4>
               <p className="node-email">{profile?.email || "Resolving driver identity..."}</p>
               <span className="node-tag">Authenticated Session</span>
+            </div>
+
+            <div className="sidebar-node">
+              <h4><Download size={16} /> Install App</h4>
+              {isStandalone ? (
+                <p className="install-hint install-hint--ok">
+                  <CheckCircle2 size={14} /> Installed &amp; running standalone
+                </p>
+              ) : canInstall ? (
+                <>
+                  <p className="install-hint">
+                    Install Tauche for offline access and a full-screen experience.
+                  </p>
+                  <button type="button" className="settings-save-btn" onClick={promptInstall}>
+                    Install
+                  </button>
+                </>
+              ) : isIos ? (
+                <p className="install-hint">
+                  On iOS: tap the Share icon in Safari, then "Add to Home Screen".
+                </p>
+              ) : (
+                <p className="install-hint">
+                  Already installed, or your browser doesn't support app installs.
+                </p>
+              )}
             </div>
           </div>
         </div>

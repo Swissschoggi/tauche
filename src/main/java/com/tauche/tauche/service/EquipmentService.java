@@ -24,6 +24,11 @@ public class EquipmentService {
 
     private final EquipmentRepository equipmentRepository;
 
+    // Common recreational cylinder inspection intervals. Kept as constants so
+    // the due-date logic is explicit and can be tuned in one place.
+    private static final int HYDRO_TEST_INTERVAL_MONTHS = 60; // 5 years
+    private static final int VISUAL_INSPECTION_INTERVAL_MONTHS = 12; // 1 year
+
     @Transactional(readOnly = true)
     public List<EquipmentDTO> getEquipmentClosetForDiver(Diver diver) {
         List<Equipment> items = equipmentRepository.findByDiverAndIsActiveTrue(diver);
@@ -57,6 +62,9 @@ public class EquipmentService {
         item.setServiceIntervalDives(dto.getServiceIntervalDives());
         item.setServiceIntervalMonths(dto.getServiceIntervalMonths());
         item.setNotes(dto.getNotes());
+        item.setHydroTestDate(dto.getHydroTestDate());
+        item.setVisualInspectionDate(dto.getVisualInspectionDate());
+        item.setCylinderVolumeLiters(dto.getCylinderVolumeLiters());
         item.setIsActive(true);
         return equipmentRepository.save(item);
     }
@@ -80,6 +88,9 @@ public class EquipmentService {
                     existing.setModel(newData.getModel());
                     existing.setPurchasePrice(newData.getPurchasePrice());
                     existing.setLastServiceNotes(newData.getLastServiceNotes());
+                    existing.setHydroTestDate(newData.getHydroTestDate());
+                    existing.setVisualInspectionDate(newData.getVisualInspectionDate());
+                    existing.setCylinderVolumeLiters(newData.getCylinderVolumeLiters());
                     return equipmentRepository.save(existing);
                 });
     }
@@ -103,6 +114,9 @@ public class EquipmentService {
                     existing.setServiceIntervalDives(dto.getServiceIntervalDives());
                     existing.setServiceIntervalMonths(dto.getServiceIntervalMonths());
                     existing.setNotes(dto.getNotes());
+                    existing.setHydroTestDate(dto.getHydroTestDate());
+                    existing.setVisualInspectionDate(dto.getVisualInspectionDate());
+                    existing.setCylinderVolumeLiters(dto.getCylinderVolumeLiters());
                     return equipmentRepository.save(existing);
                 });
     }
@@ -140,6 +154,11 @@ public class EquipmentService {
         dto.setModel(item.getModel());
         dto.setPurchasePrice(item.getPurchasePrice());
         dto.setLastServiceNotes(item.getLastServiceNotes());
+        dto.setHydroTestDate(item.getHydroTestDate());
+        dto.setVisualInspectionDate(item.getVisualInspectionDate());
+        dto.setCylinderVolumeLiters(item.getCylinderVolumeLiters());
+
+        applyCylinderInspectionStatus(dto, item);
 
         long totalDives = equipmentRepository.countTotalDivesByEquipmentId(item.getId());
         long totalMins = equipmentRepository.sumTotalMinutesByEquipmentId(item.getId());
@@ -165,5 +184,45 @@ public class EquipmentService {
         }
 
         return dto;
+    }
+
+    private void applyCylinderInspectionStatus(EquipmentDTO dto, Equipment item) {
+        boolean cylinder = isCylinderCategory(item.getCategory());
+        dto.setCylinder(cylinder);
+
+        dto.setNextHydroTestDate(null);
+        dto.setNextVisualInspectionDate(null);
+        dto.setHydroDaysRemaining(Long.MAX_VALUE);
+        dto.setVipDaysRemaining(Long.MAX_VALUE);
+        dto.setRequiresHydroTest(false);
+        dto.setRequiresVisualInspection(false);
+
+        if (!cylinder) {
+            return;
+        }
+
+        if (item.getHydroTestDate() != null) {
+            LocalDate nextHydro = item.getHydroTestDate().plusMonths(HYDRO_TEST_INTERVAL_MONTHS);
+            long days = ChronoUnit.DAYS.between(LocalDate.now(), nextHydro);
+            dto.setNextHydroTestDate(nextHydro);
+            dto.setHydroDaysRemaining(days);
+            dto.setRequiresHydroTest(days <= 0);
+        }
+
+        if (item.getVisualInspectionDate() != null) {
+            LocalDate nextVip = item.getVisualInspectionDate().plusMonths(VISUAL_INSPECTION_INTERVAL_MONTHS);
+            long days = ChronoUnit.DAYS.between(LocalDate.now(), nextVip);
+            dto.setNextVisualInspectionDate(nextVip);
+            dto.setVipDaysRemaining(days);
+            dto.setRequiresVisualInspection(days <= 0);
+        }
+    }
+
+    private boolean isCylinderCategory(String category) {
+        if (category == null) {
+            return false;
+        }
+        String normalized = category.toLowerCase();
+        return normalized.contains("cylinder") || normalized.contains("tank");
     }
 }

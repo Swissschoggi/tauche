@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { NavLink } from "react-router-dom"
 import {
   Home, PlusCircle, Map, BarChart3, MapPin, TowerControl,
-  Wrench, Award, Fish, User, Settings, Sun, Moon, Shield,
+  Wrench, Award, Fish, User, Settings, Sun, Moon, Shield, Calculator,
 } from "lucide-react"
 import { useTheme } from "../context/ThemeContext"
 import { getDiverProfile } from "../api/diveApi"
@@ -13,6 +13,7 @@ const items = [
   { label: "New Dive", path: "/new", icon: PlusCircle },
   { label: "Map", path: "/map", icon: Map },
   { label: "Analytics", path: "/analytics", icon: BarChart3 },
+  { label: "Planner", path: "/planner", icon: Calculator },
   { label: "Sites", path: "/sites", icon: MapPin },
   { label: "Trips", path: "/trips", icon: TowerControl },
   { label: "Gear", path: "/equipment", icon: Wrench },

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { getDiverProfile } from "../api/diveApi"
 import {
   Home, PlusCircle, Map, BarChart3, MoreHorizontal, X,
-  MapPin, TowerControl, Wrench, Award, Fish, User, Settings, Shield,
+  MapPin, TowerControl, Wrench, Award, Fish, User, Settings, Shield, Calculator,
 } from "lucide-react"
 
 const allItems = [
@@ -11,6 +11,7 @@ const allItems = [
   { label: "New Dive", path: "/new", icon: PlusCircle },
   { label: "Map", path: "/map", icon: Map },
   { label: "Analytics", path: "/analytics", icon: BarChart3 },
+  { label: "Planner", path: "/planner", icon: Calculator },
   { label: "Sites", path: "/sites", icon: MapPin },
   { label: "Trips", path: "/trips", icon: TowerControl },
   { label: "Gear", path: "/equipment", icon: Wrench },
