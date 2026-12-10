@@ -437,6 +437,14 @@ same-origin API client does not support). Recommended approach:
   published `swissschoggi/tauche` image if you want your changes deployed.
 - If you deploy the repo's Docker Compose file, the `app` service now declares
   `build: .`, so Coolify builds the checkout instead of only pulling the image.
+- The backend reads Coolify's runtime `SOURCE_COMMIT` automatically, so
+  `GET /api/version` shows the deployed commit with no extra configuration.
+- To bake the commit into the **frontend** too, enable **Advanced → Build →
+  Source commit availability → Available during build** and redeploy. The
+  Dockerfile declares `ARG SOURCE_COMMIT`. Without this toggle the frontend
+  shows `unknown` while the server reports the real commit.
+- Optionally set `APP_VERSION` (e.g. a release tag) for a human-readable
+  version in Settings and the sidebar.
 - Mount a persistent volume at `/app/uploads` and set `JWT_SECRET`,
   `SPRING_DATASOURCE_*` and `ALLOWED_ORIGINS` as usual. Optionally pass
   `GIT_COMMIT` / `APP_VERSION` / `BUILD_TIME` build args.

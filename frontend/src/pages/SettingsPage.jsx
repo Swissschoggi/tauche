@@ -4,7 +4,7 @@ import { getDiverProfile, generateApiKey, getApiKeys, revokeApiKey } from "../ap
 import { Sliders, Shield, Activity, Key, Copy, Check, Trash2, Plus, Eye, EyeOff, Download, CheckCircle2, Info, RefreshCw, RotateCw } from "lucide-react"
 import { useInstallPrompt } from "../hooks/useInstallPrompt"
 import { useUpdateCheck } from "../hooks/useUpdateCheck"
-import { APP_VERSION, APP_COMMIT, APP_BUILD_TIME, formatBuildTime } from "../version"
+import { APP_VERSION, APP_COMMIT, APP_BUILD_TIME, formatBuildTime, shortCommit, displayVersion } from "../version"
 import "./SettingsPage.css"
 
 export default function SettingsPage() {
@@ -216,11 +216,13 @@ export default function SettingsPage() {
           <div className="version-grid">
             <div className="version-item">
               <span className="version-label">Version</span>
-              <span className="version-value">{APP_VERSION}</span>
+              <span className="version-value">{displayVersion(APP_VERSION) || "dev"}</span>
             </div>
             <div className="version-item">
               <span className="version-label">Commit</span>
-              <span className="version-value version-value--mono">{APP_COMMIT}</span>
+              <span className="version-value version-value--mono" title={APP_COMMIT}>
+                {shortCommit(APP_COMMIT)}
+              </span>
             </div>
             <div className="version-item">
               <span className="version-label">Built</span>
@@ -228,8 +230,11 @@ export default function SettingsPage() {
             </div>
             <div className="version-item">
               <span className="version-label">Server</span>
-              <span className="version-value version-value--mono">
-                {serverInfo ? (serverInfo.commit || serverInfo.version) : "—"}
+              <span
+                className="version-value version-value--mono"
+                title={serverInfo?.commit || serverInfo?.version || ""}
+              >
+                {serverInfo ? shortCommit(serverInfo.commit || serverInfo.version) : "—"}
               </span>
             </div>
           </div>

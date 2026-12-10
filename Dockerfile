@@ -7,9 +7,13 @@ COPY frontend/package*.json ./
 RUN npm install
 COPY frontend/ .
 # Build metadata is baked into the bundle. Pass these as build args to show a
-# real version/commit in Settings and the update checker.
+# real version/commit in Settings and the update checker. Coolify passes
+# SOURCE_COMMIT as a build arg when "Source commit availability" is set to
+# "Available during build"; GIT_COMMIT remains for manual builds.
+ARG SOURCE_COMMIT=
 ARG GIT_COMMIT=unknown
 ARG APP_VERSION=
+ENV VITE_SOURCE_COMMIT=$SOURCE_COMMIT
 ENV VITE_GIT_COMMIT=$GIT_COMMIT
 ENV VITE_APP_VERSION=$APP_VERSION
 # This creates the /app/frontend/dist directory
@@ -42,10 +46,13 @@ RUN mvn package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Runtime build metadata served by GET /api/version.
+# Runtime build metadata served by GET /api/version. Coolify injects
+# SOURCE_COMMIT into the running container by default.
+ARG SOURCE_COMMIT=
 ARG GIT_COMMIT=unknown
 ARG APP_VERSION=
 ARG BUILD_TIME=unknown
+ENV SOURCE_COMMIT=$SOURCE_COMMIT
 ENV GIT_COMMIT=$GIT_COMMIT
 ENV APP_VERSION=$APP_VERSION
 ENV BUILD_TIME=$BUILD_TIME
