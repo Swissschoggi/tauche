@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react"
 import Globe from "react-globe.gl"
-import { getAllDives, getNearbyDiveShops, suggestLocations } from "../api/diveApi"
+import { getAllDives, getDiveSites, getNearbyDiveShops, suggestLocations } from "../api/diveApi"
 import { useNavigate } from "react-router-dom"
 import { calculateSAC } from "../components/DiveCalculations"
 import {
@@ -106,8 +106,19 @@ export default function MapPage() {
     async function load() {
       setLoading(true)
       try {
-        const res       = await getAllDives()
+        const [res, sitesRes] = await Promise.all([getAllDives(), getDiveSites()])
         const diveArray = Array.isArray(res) ? res : []
+        const siteArray = Array.isArray(sitesRes) ? sitesRes : []
+        const siteByCoordinate = new Map()
+        const siteByRegion = new Map()
+        siteArray.forEach(s => {
+          if (s.latitude != null && s.longitude != null) {
+            siteByCoordinate.set(`${Number(s.latitude).toFixed(4)}_${Number(s.longitude).toFixed(4)}`, s.id)
+          }
+          if (s.region) {
+            siteByRegion.set(s.region.trim().toLowerCase(), s.id)
+          }
+        })
         const valid     = diveArray.filter(
           d => d.latitude && d.longitude &&
                !isNaN(parseFloat(d.latitude)) && !isNaN(parseFloat(d.longitude))
@@ -117,6 +128,7 @@ export default function MapPage() {
           const lat = parseFloat(d.latitude)
           const lng = parseFloat(d.longitude)
           const key = `${lat.toFixed(4)}_${lng.toFixed(4)}`
+          const siteId = siteByCoordinate.get(key) ?? siteByRegion.get((d.location || "").trim().toLowerCase()) ?? null
           const sac = calculateSAC(d)
           if (locMap.has(key)) {
             const e = locMap.get(key)
@@ -135,7 +147,7 @@ export default function MapPage() {
               maxDepthAtLocation: Number(d.depthMeters) || 0,
               minDepthAtLocation: Number(d.depthMeters) || 0,
               totalDepth: Number(d.depthMeters) || 0,
-              id: d.id, count: 1,
+              id: d.id, count: 1, siteId,
               sacRates: sac ? [parseFloat(sac)] : [],
               dates: [d.date],
               buddies: d.buddy ? [d.buddy] : []
@@ -610,8 +622,15 @@ export default function MapPage() {
                 </div>
               </div>
 
-              <button className="mp-popover-action" onClick={() => navigate(`/dives/${selectedPoint.id}`)}>
-                <span>Explore Full Digital Logbook</span>
+              <button
+                className="mp-popover-action"
+                onClick={() => navigate(
+                  selectedPoint.siteId
+                    ? `/sites?site=${selectedPoint.siteId}`
+                    : `/dives/${selectedPoint.id}`
+                )}
+              >
+                <span>{selectedPoint.siteId ? "View Site History" : "Explore Full Digital Logbook"}</span>
                 <ChevronRight size={14} />
               </button>
             </div>
