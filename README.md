@@ -1,112 +1,136 @@
-# Tauche - Dive Logbook & Telemetry Analytics Suite
+# Tauche — self-hosted dive logbook
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-tauche.onrender.com-38bdf8?style=for-the-badge&logo=render&logoColor=white)](https://tauche.onrender.com)
+**Tauche** *(Swiss German for “diving”)* is a self-hosted dive logbook and
+telemetry dashboard. One Spring Boot JAR serves the API and the React SPA, so
+the whole app runs as a single container plus PostgreSQL.
+
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.6-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://reactjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-**Tauche** *(Swiss German for "diving")* is a full-stack web app for logging, tracking, and overanalyzing your scuba dives. Because why let a perfectly good piece of paper do the job when you can build a whole web app about it and also selfhost it?
+## What you get
 
-I partially vibecoded this thing due to time constraints and my general lack of patience for reading docs. If something breaks (and it will), feel free to yell at me via issues I'm always happy to learn what I (or AI lol) did wrong.
+- **Dive logging** — date, site, depth, duration, gas, pressures, tank,
+  visibility, temperature, weather, buddy, notes, photos, and the gear used.
+- **Analytics** — SAC, depth timeline, gas mix, thermal exposure, no-fly
+  countdown, personal records.
+- **Dive planner** — recreational no-decompression bottom time, gas limits and
+  a surface-interval estimate (a planning aid, not a dive computer).
+- **3D globe + sites** — every dive plotted on a globe; sites aggregate the
+  full history (depth/temperature averages, monthly breakdown, dive list).
+- **Equipment closet** — service intervals plus cylinder hydro/VIP tracking.
+- **Certifications, trips, buddies, packing lists** and a marine-life
+  sightings gallery.
+- **Printable PDF logbook** for a certifying agency, dive op or insurer.
+- **Installable PWA** with offline app shell and an in-app update check.
 
-> **Live Demo**: [https://tauche.onrender.com](https://tauche.onrender.com)
->
-> *Free tier stuff, so give it a good 30 seconds to wake up before judging the loading speed.*
-
----
-
-## What It Does
-
-###  Dive Logging
-Every dive gets the full treatment date, location, depth, duration, water temp, visibility, weather, suit type, gas mix, starting/ending pressure, buddy, dive center, notes, GPS coordinates, and even which equipment you used.
-
-###  Interactive Telemetry Timeline
-An SVG dive profile thingy that shows your depth over time. Fancy curves. Definitely not just a line chart template I found on the internet.
-
-###  Map View & Dive Sites
-All your dives plotted on a map. Powered by OpenStreetMap because Google wanted money.
-
-###  Photo Gallery & Marine Life Sightings
-Upload photos per dive, tag them with marine species (54 species to choose from, or add custom ones for fun). The **Sightings Dashboard** aggregates everything thumbnails, counts, last seen dates, expandable photo strips, search, and sort. Custom tags won't get counted as species cause if you put your own name you apparently count as a fish.
-
-###  Equipment Closet
-Track your gear, set service intervals, mark things as needing maintenance. Because your BCD deserves better than "eh, probably fine." (speaking from experience)
-
-###  Trip Planning
-Full trip management with:
-- Destinations & dates
-- Daily itinerary with dive site planning
-- Dive buddies (just names now, the fancy account-linking thing is dead)
-- Budget tracking
-- Pre-trip checklist (6 items, gear serviced, travel booked, etc.)
-- Weather forecast integration
-- Gear packing lists per trip per person
-
-Also imports Surmai `.zip` files.
-
-###  Certifications
-Log your certs agency, level, date.
-
-###  Analytics
-Charts. Stats. Numbers.
-
-###  Buddy System
-Search and connect with other registered divers. Add them as buddies. Stalk their profiles.
-
-###  Dive Sharing
-Share a dive. Great for bragging to people who don't care.
-
-###  Admin Dashboard
-If you somehow get admin access, you can manage users. Exciting stuff.
-
-###  Profile & Settings
-The usual edit your name, email, change your profile picture. Settings has some toggles I forgot what they do.
+Your data stays on your server: PostgreSQL plus an uploads volume.
 
 ---
 
-##  Tech Stack
+## Deploy with Docker Compose
 
-| Layer | What |
-|---|---|
-| Backend | Java 21, Spring Boot, JPA/Hibernate |
-| Frontend | React 18, Vite, React Router |
-| Database | PostgreSQL 15 |
-| Auth | JWT + Spring Security |
-| Maps | Leaflet / OpenStreetMap |
-| Images | Local upload storage |
-| Deployment | Docker |
-
----
-
-## Local Development
-
-Run it without Docker.
-
-### Prerequisites
-
-- **Java 21+**
-- **Node.js 20+**
-- **npm**
-- A running **PostgreSQL** instance.
-
-###  Backend
+Requirements: Docker 20.10+ with Compose v2. You do **not** need Java or Node
+on the host — everything is built inside Docker.
 
 ```bash
-# start spring boot
+git clone https://github.com/Swissschoggi/Tauche.git
+cd Tauche
+
+cp .env.example .env
+# edit .env and set POSTGRES_PASSWORD and JWT_SECRET
+# JWT_SECRET must be hex; generate one with: openssl rand -hex 64
+
+docker compose up -d --build
+```
+
+Open **http://localhost:8989** and register an account.
+
+- The app is served on one origin; there is no separate frontend host.
+- Data lives in the Docker named volumes `tauche_postgres_data` and
+  `tauche_uploads_data`.
+- Want a different host port? Set `APP_PORT` in `.env`.
+
+### Use the prebuilt image
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+This pulls `swissschoggi/tauche:latest`. It is the quickest option, but it can
+lag behind `main`; build from source (above) if you want the latest code.
+
+### First user / admin
+
+- Register a normal account at `/register`.
+- To create an admin on first boot, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in
+  `.env` before starting the app.
+
+---
+
+## Configuration
+
+All variables live in `.env` (see `.env.example`). The important ones:
+
+| Variable | Default | Notes |
+|---|---|---|
+| `APP_PORT` | `8989` | Host port for the app. |
+| `POSTGRES_PASSWORD` | — | **Required.** Database password. |
+| `JWT_SECRET` | — | **Required.** Hex string, e.g. `openssl rand -hex 64`. |
+| `ALLOWED_ORIGINS` | `http://localhost:8989` | Only needed for split-host setups. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | empty | Optional admin bootstrap. |
+| `GIT_COMMIT` / `APP_VERSION` | `unknown` / empty | Optional version shown in Settings. |
+
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full production guide:
+reverse proxy/HTTPS, backups, upgrades, troubleshooting and manual deploys.
+
+### Upgrading
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+If the browser keeps showing an old cached app after a deploy, use
+**Settings → About & Updates → Reset cached app** or open
+`https://your-host/api/reset`.
+
+### Backups
+
+```bash
+# Database
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  > "tauche-db-$(date +%F).sql"
+
+# Uploaded images
+docker compose exec -T app tar czf - -C /app/uploads . \
+  > "tauche-uploads-$(date +%F).tar.gz"
+```
+
+Restore steps are in [DEPLOYMENT.md](./DEPLOYMENT.md#backups--restore).
+
+---
+
+## Local development
+
+Prerequisites: Java 21, Node.js 20+, npm, and a running PostgreSQL 15.
+
+### Backend
+
+```bash
+export SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/divelog_db"
+export SPRING_DATASOURCE_USERNAME="dive_master"
+export SPRING_DATASOURCE_PASSWORD="your-password"
+export JWT_SECRET="$(openssl rand -hex 64)"
+
 ./mvnw spring-boot:run
 ```
 
-Port `8080` by default. Images land in `./uploads/`.
+The API runs on `http://localhost:8080`; uploads go to `./uploads/`.
 
-###  Frontend
-
-Create `frontend/.env`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-Then:
+### Frontend
 
 ```bash
 cd frontend
@@ -114,78 +138,50 @@ npm install
 npm run dev
 ```
 
-Should be on `http://localhost:5173`.
+The dev server runs on `http://localhost:5173` and targets the backend on port
+8080 automatically.
 
 ---
 
-## Docker Deployment
+## Tech stack
 
-See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for the full production guide
-(env vars, volumes, permissions, reverse proxy, backups, troubleshooting).
+| Layer | What |
+|---|---|
+| Backend | Java 21, Spring Boot 4, Spring Security, JPA/Hibernate |
+| Frontend | React 19, Vite, React Router, react-globe.gl / Three.js, Leaflet |
+| Database | PostgreSQL 15 |
+| Auth | JWT (plus optional API keys) |
+| Images | Local disk, served from `/uploads` |
+| Packaging | Single Docker image (frontend baked into the JAR) |
 
-```bash
-wget https://raw.githubusercontent.com/Swissschoggi/tauche/refs/heads/main/docker-compose.yml
-wget https://raw.githubusercontent.com/Swissschoggi/tauche/refs/heads/main/.env.example
-mv .env.example .env
-# edit .env (JWT_SECRET, DB password, ...)
-mkdir -p uploads && sudo chown -R 100:101 uploads
-docker compose up -d
-```
-
----
-
-## CORS Config
-
-Tauche parses allowed origins from an env variable:
-
-```env
-ALLOWED_ORIGINS=http://localhost:5173,http://192.168.1.x:8989
-```
-
----
-
-##  Things That Probably Need Fixing
-
-- The trips page still uses localStorage because the backend model is missing half the fields
-- The mobile nav is held together with duct tape
-- I'm sure there's more, be sure to let me know
-
----
-
-## Project Structure
+## Project structure
 
 ```
 Tauche/
-├── docker-compose.yml
-├── Dockerfile
+├── docker-compose.yml     # app + postgres, named volumes
+├── Dockerfile             # 3-stage: frontend → backend JAR → JRE
+├── .env.example
 ├── pom.xml
-├── render.yaml
 ├── src/main/java/com/tauche/tauche/
-│   ├── config/          # Security, CORS, JWT
-│   ├── controller/      # REST endpoints
-│   ├── dto/             # Response/request objects
-│   ├── model/           # JPA entities
-│   ├── repository/      # Database access
-│   └── service/         # Business logic
+│   ├── config/            # security, JWT, CORS, static files
+│   ├── controller/        # REST endpoints
+│   ├── dto/               # request/response objects
+│   ├── model/             # JPA entities
+│   ├── repository/
+│   └── service/
+├── src/main/resources/db/migration/   # reference SQL (ddl-auto=update)
 ├── frontend/
-│   ├── index.html
-│   ├── vite.config.js
 │   ├── src/
-│   │   ├── App.jsx
-│   │   ├── api/         # API client (axios)
-│   │   ├── components/  # Reusable bits
-│   │   ├── pages/       # Every page is here
-│   │   └── hooks/       # Custom hooks
 │   └── public/
-└── uploads/             # User images land here
+└── uploads/               # only used for manual/non-Docker runs
 ```
 
----
+## Documentation
+
+- **[DEPLOYMENT.md](./DEPLOYMENT.md)** — production Docker Compose guide.
+- **[MAINTAINER.md](./MAINTAINER.md)** — notes for the repository maintainer
+  (image publishing, Coolify).
 
 ## License
 
-MIT, or whatever. Don't do anything illegal with my dive app.
-
----
-
-*Built because logging dives on paper is apparently "vintage" and not "tedious."*
+GNU General Public License v3.0 — see [LICENSE](./LICENSE).
