@@ -1,0 +1,44 @@
+# Ignore local build outputs
+target/
+build/
+bin/
+out/
+frontend/dist
+frontend/node_modules
+
+# Ignore local modules and logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.eslintcache
+
+# Never send local secrets into the build context
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+
+# Ignore IDE specific caches
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.springBeans
+.sts4-cache
+
+# Ignore version control records
+.git
+.gitignore
+.gitattributes
+
+# Local uploads are not baked into the image
+uploads/
+
+.mvn/
